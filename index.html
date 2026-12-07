@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Partage d'affaires</title>
+    <title>Tri & Partage — Franck & Laurianne</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -23,16 +23,21 @@
             max-width: 800px;
             margin: auto;
         }
-        h1 { text-align: center; font-size: 1.5rem; }
-        .setup-names {
-            display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;
-            background: var(--card); padding: 15px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        h1 { text-align: center; font-size: 1.5rem; margin-bottom: 16px; }
+        .who-bar {
+            display: flex; gap: 10px; justify-content: center; align-items: center;
+            margin-bottom: 18px; background: var(--card); padding: 12px;
+            border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap;
         }
-        .setup-names input {
-            padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 130px;
+        .who-btn {
+            padding: 8px 16px; border: 1px solid #cbd5e1; background: white;
+            border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+        .who-btn.active {
+            background: var(--primary); color: white; border-color: var(--primary);
         }
         .add-form {
-            display: flex; gap: 10px; margin-bottom: 20px;
+            display: flex; gap: 10px; margin-bottom: 12px;
         }
         .add-form input {
             flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem;
@@ -40,6 +45,10 @@
         .add-form button {
             padding: 12px 20px; background: var(--primary); color: white; border: none;
             border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+        .status-msg {
+            text-align: center; color: var(--no); font-size: 0.9rem;
+            margin-bottom: 14px; min-height: 20px; font-weight: 500;
         }
         .tabs {
             display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
@@ -60,15 +69,18 @@
             display: flex; justify-content: space-between; align-items: center;
             font-weight: bold; font-size: 1.1rem;
         }
+        .item-meta {
+            font-size: 0.8rem; color: #64748b; font-weight: normal; margin-left: 8px;
+        }
         .delete-btn {
             background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.2rem;
         }
         .delete-btn:hover { color: var(--no); }
         .user-row {
             display: flex; justify-content: space-between; align-items: center;
-            border-top: 1px solid #f1f5f9; padding-top: 10px;
+            border-top: 1px solid #f1f5f9; padding-top: 10px; flex-wrap: wrap; gap: 8px;
         }
-        .choices { display: flex; gap: 6px; }
+        .choices { display: flex; gap: 6px; flex-wrap: wrap; }
         .choice-btn {
             padding: 6px 10px; border: 1px solid #cbd5e1; background: white;
             border-radius: 6px; cursor: pointer; font-size: 0.85rem;
@@ -77,99 +89,79 @@
         .choice-btn.selected-maybe { background: var(--maybe); color: white; border-color: var(--maybe); }
         .choice-btn.selected-no { background: var(--no); color: white; border-color: var(--no); }
         .empty-msg { text-align: center; color: #64748b; margin-top: 40px; }
-        .status-msg { text-align: center; color: #dc2626; font-size: 0.9rem; margin-bottom: 12px; min-height: 20px; }
     </style>
 </head>
 <body>
 
-    <h1>📦 Tri & Partage des affaires</h1>
+    <h1>📦 Tri & Partage — Franck & Laurianne</h1>
 
-    <!-- Configuration des prénoms -->
-    <div class="setup-names">
-        <input type="text" id="name1" placeholder="Prénom 1" onchange="saveNames()">
-        <input type="text" id="name2" placeholder="Prénom 2" onchange="saveNames()">
+    <div class="who-bar">
+        <span>Je vote en tant que :</span>
+        <button type="button" class="who-btn active" id="who-franck" onclick="setActiveVoter('franck')">Franck</button>
+        <button type="button" class="who-btn" id="who-laurianne" onclick="setActiveVoter('laurianne')">Laurianne</button>
     </div>
 
-    <!-- Ajout d'un item -->
     <form class="add-form" onsubmit="addItem(event)">
-        <input type="text" id="itemInput" placeholder="Ex: Lampe, Frigo, Couverts..." required>
+        <input type="text" id="itemInput" placeholder="Ajouter un item (ex: Lampe, Frigo, Couverts...)" required>
         <button type="submit">Ajouter</button>
     </form>
 
     <div id="statusMsg" class="status-msg"></div>
 
-    <!-- Onglets -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="setTab('all')" id="tab-all">Tout (<span id="count-all">0</span>)</button>
-        <button class="tab-btn" onclick="setTab('user1')" id="tab-user1">Prénom 1 (<span id="count-user1">0</span>)</button>
-        <button class="tab-btn" onclick="setTab('user2')" id="tab-user2">Prénom 2 (<span id="count-user2">0</span>)</button>
-        <button class="tab-btn" onclick="setTab('maybe')" id="tab-maybe">🤔 À discuter (<span id="count-maybe">0</span>)</button>
-        <button class="tab-btn" onclick="setTab('sell')" id="tab-sell">🏷️ À vendre (<span id="count-sell">0</span>)</button>
+        <button type="button" class="tab-btn active" onclick="setTab('all')" id="tab-all">Tout (<span id="count-all">0</span>)</button>
+        <button type="button" class="tab-btn" onclick="setTab('franck')" id="tab-franck">Franck (<span id="count-franck">0</span>)</button>
+        <button type="button" class="tab-btn" onclick="setTab('laurianne')" id="tab-laurianne">Laurianne (<span id="count-laurianne">0</span>)</button>
+        <button type="button" class="tab-btn" onclick="setTab('maybe')" id="tab-maybe">🤔 Peut-être (<span id="count-maybe">0</span>)</button>
+        <button type="button" class="tab-btn" onclick="setTab('sell')" id="tab-sell">🏷️ À vendre (<span id="count-sell">0</span>)</button>
     </div>
 
-    <!-- Liste des items -->
     <div id="itemsList"></div>
 
-    <!-- SDK Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-
 
-        // ⚠️ REMPLACEZ CE BLOC PAR VOTRE CONFIGURATION FIREBASE ⚠️
-        const firebaseConfig = {
-            apiKey: "VOTRE_API_KEY",
-            authDomain: "VOTRE_PROJET.firebaseapp.com",
-            databaseURL: "https://VOTRE_PROJET-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "VOTRE_PROJET",
-            storageBucket: "VOTRE_PROJET.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "1:123456789:web:abcdef"
-        };
+        config
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAdVbFcodDzm9G9GcCZm9NKbQ9wKbPPVBs",
+  authDomain: "tristgilles.firebaseapp.com",
+  databaseURL: "https://tristgilles-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tristgilles",
+  storageBucket: "tristgilles.firebasestorage.app",
+  messagingSenderId: "421105587057",
+  appId: "1:421105587057:web:df8e47d42c0b570e19dcd0",
+  measurementId: "G-THE95TMN9T"
+};
 
         const statusEl = document.getElementById('statusMsg');
 
         function showError(err) {
             console.error(err);
-            statusEl.textContent = "Erreur Firebase : " + (err && err.message ? err.message : err);
+            statusEl.textContent = "Erreur : " + (err && err.message ? err.message : err);
         }
 
-        // Initialisation
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const itemsRef = ref(db, 'items');
-        const namesRef = ref(db, 'names');
 
         let currentTab = 'all';
+        let activeVoter = 'franck';
         let itemsData = {};
-        let names = { user1: 'Personne 1', user2: 'Personne 2' };
 
-        // Écoute des prénoms en temps réel
-        onValue(namesRef, (snapshot) => {
-            statusEl.textContent = "";
-            if (snapshot.exists()) {
-                names = snapshot.val();
-                document.getElementById('name1').value = names.user1 || '';
-                document.getElementById('name2').value = names.user2 || '';
-                updateTabLabels();
-                render();
-            }
-        }, showError);
-
-        // Écoute des items en temps réel
         onValue(itemsRef, (snapshot) => {
             statusEl.textContent = "";
             itemsData = snapshot.val() || {};
             render();
         }, showError);
 
-        // Sauvegarder les prénoms
-        window.saveNames = () => {
-            const u1 = document.getElementById('name1').value.trim() || 'Personne 1';
-            const u2 = document.getElementById('name2').value.trim() || 'Personne 2';
-            set(namesRef, { user1: u1, user2: u2 }).catch(showError);
+        window.setActiveVoter = (voter) => {
+            activeVoter = voter;
+            document.getElementById('who-franck').classList.toggle('active', voter === 'franck');
+            document.getElementById('who-laurianne').classList.toggle('active', voter === 'laurianne');
         };
 
-        // Ajouter un item
         window.addItem = (e) => {
             e.preventDefault();
             const input = document.getElementById('itemInput');
@@ -179,8 +171,9 @@
             const newItemRef = push(itemsRef);
             set(newItemRef, {
                 name: name,
-                u1: null,
-                u2: null
+                addedBy: activeVoter === 'franck' ? 'Franck' : 'Laurianne',
+                franck: null,
+                laurianne: null
             })
             .then(() => {
                 input.value = '';
@@ -189,21 +182,18 @@
             .catch(showError);
         };
 
-        // Voter
         window.vote = (id, user, choice) => {
             const itemRef = ref(db, `items/${id}`);
             const currentChoice = itemsData[id] ? itemsData[id][user] : null;
             update(itemRef, { [user]: currentChoice === choice ? null : choice }).catch(showError);
         };
 
-        // Supprimer un item
         window.deleteItem = (id) => {
             if (confirm("Supprimer cet objet ?")) {
                 remove(ref(db, `items/${id}`)).catch(showError);
             }
         };
 
-        // Changer d'onglet
         window.setTab = (tab) => {
             currentTab = tab;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -211,27 +201,20 @@
             render();
         };
 
-        function updateTabLabels() {
-            document.getElementById('tab-user1').innerHTML = `${names.user1} (<span id="count-user1">0</span>)`;
-            document.getElementById('tab-user2').innerHTML = `${names.user2} (<span id="count-user2">0</span>)`;
-        }
-
-        // Logique de tri dans les onglets
         function getCategory(item) {
-            const { u1, u2 } = item;
-            if (!u1 || !u2) return 'pending';
-            if (u1 === 'no' && u2 === 'no') return 'sell';
-            if (u1 === 'yes' && u2 === 'no') return 'user1';
-            if (u2 === 'yes' && u1 === 'no') return 'user2';
+            const { franck, laurianne } = item;
+            if (!franck || !laurianne) return 'pending';
+            if (franck === 'no' && laurianne === 'no') return 'sell';
+            if (franck === 'yes' && laurianne === 'no') return 'franck';
+            if (laurianne === 'yes' && franck === 'no') return 'laurianne';
             return 'maybe';
         }
 
-        // Affichage
         function render() {
             const list = document.getElementById('itemsList');
             list.innerHTML = '';
 
-            let counts = { all: 0, user1: 0, user2: 0, maybe: 0, sell: 0 };
+            let counts = { all: 0, franck: 0, laurianne: 0, maybe: 0, sell: 0 };
             const entries = Object.entries(itemsData);
 
             entries.forEach(([id, item]) => {
@@ -241,22 +224,23 @@
 
                 if (currentTab !== 'all' && currentTab !== cat) return;
 
+                const addedTag = item.addedBy ? `<span class="item-meta">(ajouté par ${item.addedBy})</span>` : '';
                 const card = document.createElement('div');
                 card.className = 'item-card';
                 card.innerHTML = `
                     <div class="item-header">
-                        <span>${item.name}</span>
-                        <button class="delete-btn" onclick="deleteItem('${id}')" title="Supprimer">✕</button>
+                        <span>${item.name}${addedTag}</span>
+                        <button type="button" class="delete-btn" onclick="deleteItem('${id}')" title="Supprimer">✕</button>
                     </div>
-                    ${renderUserRow(id, 'u1', names.user1, item.u1)}
-                    ${renderUserRow(id, 'u2', names.user2, item.u2)}
+                    ${renderUserRow(id, 'franck', 'Franck', item.franck)}
+                    ${renderUserRow(id, 'laurianne', 'Laurianne', item.laurianne)}
                 `;
                 list.appendChild(card);
             });
 
             document.getElementById('count-all').textContent = counts.all;
-            document.getElementById('count-user1').textContent = counts.user1;
-            document.getElementById('count-user2').textContent = counts.user2;
+            document.getElementById('count-franck').textContent = counts.franck;
+            document.getElementById('count-laurianne').textContent = counts.laurianne;
             document.getElementById('count-maybe').textContent = counts.maybe;
             document.getElementById('count-sell').textContent = counts.sell;
 
@@ -270,9 +254,9 @@
                 <div class="user-row">
                     <strong>${userName}</strong>
                     <div class="choices">
-                        <button class="choice-btn ${currentVote === 'yes' ? 'selected-yes' : ''}" onclick="vote('${id}', '${userKey}', 'yes')">Intéressé</button>
-                        <button class="choice-btn ${currentVote === 'maybe' ? 'selected-maybe' : ''}" onclick="vote('${id}', '${userKey}', 'maybe')">Pourquoi pas</button>
-                        <button class="choice-btn ${currentVote === 'no' ? 'selected-no' : ''}" onclick="vote('${id}', '${userKey}', 'no')">Pas intéressé</button>
+                        <button type="button" class="choice-btn ${currentVote === 'yes' ? 'selected-yes' : ''}" onclick="vote('${id}', '${userKey}', 'yes')">Intéressé</button>
+                        <button type="button" class="choice-btn ${currentVote === 'maybe' ? 'selected-maybe' : ''}" onclick="vote('${id}', '${userKey}', 'maybe')">Pourquoi pas</button>
+                        <button type="button" class="choice-btn ${currentVote === 'no' ? 'selected-no' : ''}" onclick="vote('${id}', '${userKey}', 'no')">Pas intéressé</button>
                     </div>
                 </div>
             `;
