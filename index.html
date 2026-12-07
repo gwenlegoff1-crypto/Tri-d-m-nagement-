@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tri & Partage — Franck & Laurianne</title>
+    <title>Inventaire & Tri — Franck & Laurianne</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -20,24 +20,31 @@
             color: var(--text);
             margin: 0;
             padding: 20px;
-            max-width: 800px;
+            max-width: 820px;
             margin: auto;
         }
         h1 { text-align: center; font-size: 1.5rem; margin-bottom: 16px; }
-        .who-bar {
-            display: flex; gap: 10px; justify-content: center; align-items: center;
-            margin-bottom: 18px; background: var(--card); padding: 12px;
-            border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap;
+        .top-bar {
+            display: flex; gap: 10px; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; background: var(--card); padding: 12px 15px;
+            border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); flex-wrap: wrap;
         }
+        .who-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .who-btn {
-            padding: 8px 16px; border: 1px solid #cbd5e1; background: white;
+            padding: 7px 14px; border: 1px solid #cbd5e1; background: white;
             border-radius: 8px; cursor: pointer; font-weight: 600;
         }
         .who-btn.active {
             background: var(--primary); color: white; border-color: var(--primary);
         }
+        .sync-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .sec-btn {
+            padding: 7px 12px; border: 1px solid #cbd5e1; background: #f1f5f9;
+            border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+        }
+        .sec-btn:hover { background: #e2e8f0; }
         .add-form {
-            display: flex; gap: 10px; margin-bottom: 12px;
+            display: flex; gap: 10px; margin-bottom: 16px;
         }
         .add-form input {
             flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem;
@@ -46,15 +53,11 @@
             padding: 12px 20px; background: var(--primary); color: white; border: none;
             border-radius: 8px; font-weight: bold; cursor: pointer;
         }
-        .status-msg {
-            text-align: center; color: var(--no); font-size: 0.9rem;
-            margin-bottom: 14px; min-height: 20px; font-weight: 500;
-        }
         .tabs {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
         }
         .tab-btn {
-            padding: 10px 14px; border: none; background: #e2e8f0; border-radius: 8px;
+            padding: 10px 12px; border: none; background: #e2e8f0; border-radius: 8px;
             cursor: pointer; font-weight: 600; font-size: 0.9rem; flex: 1; min-width: 110px;
         }
         .tab-btn.active {
@@ -62,12 +65,12 @@
         }
         .item-card {
             background: var(--card); padding: 15px; border-radius: 10px;
-            margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            display: flex; flex-direction: column; gap: 12px;
+            margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex; flex-direction: column; gap: 10px;
         }
         .item-header {
             display: flex; justify-content: space-between; align-items: center;
-            font-weight: bold; font-size: 1.1rem;
+            font-weight: bold; font-size: 1.08rem;
         }
         .item-meta {
             font-size: 0.8rem; color: #64748b; font-weight: normal; margin-left: 8px;
@@ -88,25 +91,48 @@
         .choice-btn.selected-yes { background: var(--yes); color: white; border-color: var(--yes); }
         .choice-btn.selected-maybe { background: var(--maybe); color: white; border-color: var(--maybe); }
         .choice-btn.selected-no { background: var(--no); color: white; border-color: var(--no); }
-        .empty-msg { text-align: center; color: #64748b; margin-top: 40px; }
+        .empty-msg { text-align: center; color: #64748b; margin-top: 36px; }
+        .sync-box {
+            display: none; background: var(--card); padding: 14px; border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px;
+        }
+        .sync-box textarea {
+            width: 100%; box-sizing: border-box; height: 80px; padding: 8px;
+            border: 1px solid #cbd5e1; border-radius: 8px; font-family: monospace; font-size: 0.8rem;
+        }
+        .sync-box-btns { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+        .notice { font-size: 0.82rem; color: #475569; margin-bottom: 8px; }
     </style>
 </head>
 <body>
 
-    <h1>📦 Tri & Partage — Franck & Laurianne</h1>
+    <h1>📦 Inventaire & Tri — Franck & Laurianne</h1>
 
-    <div class="who-bar">
-        <span>Je vote en tant que :</span>
-        <button type="button" class="who-btn active" id="who-franck" onclick="setActiveVoter('franck')">Franck</button>
-        <button type="button" class="who-btn" id="who-laurianne" onclick="setActiveVoter('laurianne')">Laurianne</button>
+    <div class="top-bar">
+        <div class="who-group">
+            <span>Ajouté par :</span>
+            <button type="button" class="who-btn active" id="who-franck" onclick="setActiveVoter('franck')">Franck</button>
+            <button type="button" class="who-btn" id="who-laurianne" onclick="setActiveVoter('laurianne')">Laurianne</button>
+        </div>
+        <div class="sync-actions">
+            <button type="button" class="sec-btn" onclick="openSync('export')">📤 Copier / Partager</button>
+            <button type="button" class="sec-btn" onclick="openSync('import')">📥 Importer</button>
+        </div>
+    </div>
+
+    <div id="syncBox" class="sync-box">
+        <div id="syncNotice" class="notice"></div>
+        <textarea id="syncText" placeholder="Collez ici le code partagé..."></textarea>
+        <div class="sync-box-btns">
+            <button type="button" class="sec-btn" onclick="closeSync()">Fermer</button>
+            <button type="button" class="sec-btn" id="syncActionBtn" onclick="applySync()"></button>
+        </div>
     </div>
 
     <form class="add-form" onsubmit="addItem(event)">
         <input type="text" id="itemInput" placeholder="Ajouter un item (ex: Lampe, Frigo, Couverts...)" required>
         <button type="submit">Ajouter</button>
     </form>
-
-    <div id="statusMsg" class="status-msg"></div>
 
     <div class="tabs">
         <button type="button" class="tab-btn active" onclick="setTab('all')" id="tab-all">Tout (<span id="count-all">0</span>)</button>
@@ -118,88 +144,71 @@
 
     <div id="itemsList"></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-
-
-        config
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyAdVbFcodDzm9G9GcCZm9NKbQ9wKbPPVBs",
-  authDomain: "tristgilles.firebaseapp.com",
-  databaseURL: "https://tristgilles-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "tristgilles",
-  storageBucket: "tristgilles.firebasestorage.app",
-  messagingSenderId: "421105587057",
-  appId: "1:421105587057:web:df8e47d42c0b570e19dcd0",
-  measurementId: "G-THE95TMN9T"
-};
-
-        const statusEl = document.getElementById('statusMsg');
-
-        function showError(err) {
-            console.error(err);
-            statusEl.textContent = "Erreur : " + (err && err.message ? err.message : err);
-        }
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const itemsRef = ref(db, 'items');
-
+    <script>
+        const STORAGE_KEY = 'tri_demenagement_franck_laurianne_v1';
         let currentTab = 'all';
         let activeVoter = 'franck';
-        let itemsData = {};
+        let syncMode = 'export';
+        let items = loadItems();
 
-        onValue(itemsRef, (snapshot) => {
-            statusEl.textContent = "";
-            itemsData = snapshot.val() || {};
-            render();
-        }, showError);
+        function loadItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
 
-        window.setActiveVoter = (voter) => {
+        function saveItems() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        }
+
+        function setActiveVoter(voter) {
             activeVoter = voter;
             document.getElementById('who-franck').classList.toggle('active', voter === 'franck');
             document.getElementById('who-laurianne').classList.toggle('active', voter === 'laurianne');
-        };
+        }
 
-        window.addItem = (e) => {
+        function addItem(e) {
             e.preventDefault();
             const input = document.getElementById('itemInput');
             const name = input.value.trim();
             if (!name) return;
 
-            const newItemRef = push(itemsRef);
-            set(newItemRef, {
+            items.unshift({
+                id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
                 name: name,
                 addedBy: activeVoter === 'franck' ? 'Franck' : 'Laurianne',
                 franck: null,
                 laurianne: null
-            })
-            .then(() => {
-                input.value = '';
-                statusEl.textContent = "";
-            })
-            .catch(showError);
-        };
+            });
 
-        window.vote = (id, user, choice) => {
-            const itemRef = ref(db, `items/${id}`);
-            const currentChoice = itemsData[id] ? itemsData[id][user] : null;
-            update(itemRef, { [user]: currentChoice === choice ? null : choice }).catch(showError);
-        };
+            saveItems();
+            input.value = '';
+            render();
+        }
 
-        window.deleteItem = (id) => {
-            if (confirm("Supprimer cet objet ?")) {
-                remove(ref(db, `items/${id}`)).catch(showError);
-            }
-        };
+        function vote(id, user, choice) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            item[user] = item[user] === choice ? null : choice;
+            saveItems();
+            render();
+        }
 
-        window.setTab = (tab) => {
+        function deleteItem(id) {
+            items = items.filter(i => i.id !== id);
+            saveItems();
+            render();
+        }
+
+        function setTab(tab) {
             currentTab = tab;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`tab-${tab}`).classList.add('active');
             render();
-        };
+        }
 
         function getCategory(item) {
             const { franck, laurianne } = item;
@@ -215,25 +224,23 @@ const firebaseConfig = {
             list.innerHTML = '';
 
             let counts = { all: 0, franck: 0, laurianne: 0, maybe: 0, sell: 0 };
-            const entries = Object.entries(itemsData);
 
-            entries.forEach(([id, item]) => {
+            items.forEach(item => {
                 const cat = getCategory(item);
                 counts.all++;
                 if (counts[cat] !== undefined) counts[cat]++;
 
                 if (currentTab !== 'all' && currentTab !== cat) return;
 
-                const addedTag = item.addedBy ? `<span class="item-meta">(ajouté par ${item.addedBy})</span>` : '';
                 const card = document.createElement('div');
                 card.className = 'item-card';
                 card.innerHTML = `
                     <div class="item-header">
-                        <span>${item.name}${addedTag}</span>
-                        <button type="button" class="delete-btn" onclick="deleteItem('${id}')" title="Supprimer">✕</button>
+                        <span>${escapeHtml(item.name)}<span class="item-meta">(ajouté par ${escapeHtml(item.addedBy || '')})</span></span>
+                        <button type="button" class="delete-btn" onclick="deleteItem('${item.id}')" title="Supprimer">✕</button>
                     </div>
-                    ${renderUserRow(id, 'franck', 'Franck', item.franck)}
-                    ${renderUserRow(id, 'laurianne', 'Laurianne', item.laurianne)}
+                    ${renderUserRow(item.id, 'franck', 'Franck', item.franck)}
+                    ${renderUserRow(item.id, 'laurianne', 'Laurianne', item.laurianne)}
                 `;
                 list.appendChild(card);
             });
@@ -261,6 +268,62 @@ const firebaseConfig = {
                 </div>
             `;
         }
+
+        function openSync(mode) {
+            syncMode = mode;
+            const box = document.getElementById('syncBox');
+            const notice = document.getElementById('syncNotice');
+            const textarea = document.getElementById('syncText');
+            const actionBtn = document.getElementById('syncActionBtn');
+
+            box.style.display = 'block';
+            if (mode === 'export') {
+                notice.textContent = "Copiez ce code et envoyez-le à l'autre personne pour qu'elle l'importe :";
+                textarea.value = JSON.stringify(items);
+                actionBtn.textContent = "Copier le code";
+            } else {
+                notice.textContent = "Collez le code envoyé par l'autre personne puis cliquez sur Remplacer la liste :";
+                textarea.value = "";
+                actionBtn.textContent = "Remplacer la liste";
+            }
+        }
+
+        function closeSync() {
+            document.getElementById('syncBox').style.display = 'none';
+        }
+
+        function applySync() {
+            const textarea = document.getElementById('syncText');
+            const actionBtn = document.getElementById('syncActionBtn');
+            if (syncMode === 'export') {
+                textarea.select();
+                navigator.clipboard?.writeText(textarea.value);
+                actionBtn.textContent = "Copié !";
+                setTimeout(() => { actionBtn.textContent = "Copier le code"; }, 1500);
+            } else {
+                try {
+                    const parsed = JSON.parse(textarea.value);
+                    if (Array.isArray(parsed)) {
+                        items = parsed;
+                        saveItems();
+                        render();
+                        closeSync();
+                    }
+                } catch (e) {
+                    alert("Code invalide, vérifiez le collage.");
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        render();
     </script>
 </body>
 </html>
