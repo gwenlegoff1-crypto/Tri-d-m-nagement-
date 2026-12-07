@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partage d'affaires</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --yes: #16a34a;
+            --maybe: #d97706;
+            --no: #dc2626;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 { text-align: center; font-size: 1.5rem; }
+        .setup-names {
+            display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;
+            background: var(--card); padding: 15px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .setup-names input {
+            padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 130px;
+        }
+        .add-form {
+            display: flex; gap: 10px; margin-bottom: 20px;
+        }
+        .add-form input {
+            flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem;
+        }
+        .add-form button {
+            padding: 12px 20px; background: var(--primary); color: white; border: none;
+            border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 14px; border: none; background: #e2e8f0; border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 0.9rem; flex: 1; min-width: 110px;
+        }
+        .tab-btn.active {
+            background: var(--primary); color: white;
+        }
+        .item-card {
+            background: var(--card); padding: 15px; border-radius: 10px;
+            margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .item-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; font-size: 1.1rem;
+        }
+        .delete-btn {
+            background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.2rem;
+        }
+        .delete-btn:hover { color: var(--no); }
+        .user-row {
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid #f1f5f9; padding-top: 10px;
+        }
+        .choices { display: flex; gap: 6px; }
+        .choice-btn {
+            padding: 6px 10px; border: 1px solid #cbd5e1; background: white;
+            border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+        }
+        .choice-btn.selected-yes { background: var(--yes); color: white; border-color: var(--yes); }
+        .choice-btn.selected-maybe { background: var(--maybe); color: white; border-color: var(--maybe); }
+        .choice-btn.selected-no { background: var(--no); color: white; border-color: var(--no); }
+        .badge {
+            font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: #e2e8f0; font-weight: normal;
+        }
+        .empty-msg { text-align: center; color: #64748b; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <h1>📦 Tri & Partage des affaires</h1>
+
+    <!-- Configuration des prénoms -->
+    <div class="setup-names">
+        <input type="text" id="name1" placeholder="Prénom 1" onchange="saveNames()">
+        <input type="text" id="name2" placeholder="Prénom 2" onchange="saveNames()">
+    </div>
+
+    <!-- Ajout d'un item -->
+    <form class="add-form" onsubmit="addItem(event)">
+        <input type="text" id="itemInput" placeholder="Ex: Lampe, Frigo, Couverts..." required>
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <!-- Onglets -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="setTab('all')" id="tab-all">Tout (<span id="count-all">0</span>)</button>
+        <button class="tab-btn" onclick="setTab('user1')" id="tab-user1">Prénom 1 (<span id="count-user1">0</span>)</button>
+        <button class="tab-btn" onclick="setTab('user2')" id="tab-user2">Prénom 2 (<span id="count-user2">0</span>)</button>
+        <button class="tab-btn" onclick="setTab('maybe')" id="tab-maybe">🤔 À discuter (<span id="count-maybe">0</span>)</button>
+        <button class="tab-btn" onclick="setTab('sell')" id="tab-sell">🏷️ À vendre (<span id="count-sell">0</span>)</button>
+    </div>
+
+    <!-- Liste des items -->
+    <div id="itemsList"></div>
+
+    <!-- SDK Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // ⚠️ REMPLACEZ CE BLOC PAR VOTRE CONFIGURATION FIREBASE ⚠️
+        const firebaseConfig = {
+            apiKey: "VOTRE_API_KEY",
+            authDomain: "VOTRE_PROJET.firebaseapp.com",
+            databaseURL: "https://VOTRE_PROJET-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "VOTRE_PROJET",
+            storageBucket: "VOTRE_PROJET.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+
+        // Initialisation
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const itemsRef = ref(db, 'items');
+        const namesRef = ref(db, 'names');
+
+        let currentTab = 'all';
+        let itemsData = {};
+        let names = { user1: 'Personne 1', user2: 'Personne 2' };
+
+        // Écoute des prénoms en temps réel
+        onValue(namesRef, (snapshot) => {
+            if (snapshot.exists()) {
+                names = snapshot.val();
+                document.getElementById('name1').value = names.user1;
+                document.getElementById('name2').value = names.user2;
+                updateTabLabels();
+                render();
+            }
+        });
+
+        // Écoute des items en temps réel
+        onValue(itemsRef, (snapshot) => {
+            itemsData = snapshot.val() || {};
+            render();
+        });
+
+        // Sauvegarder les prénoms
+        window.saveNames = () => {
+            const u1 = document.getElementById('name1').value.trim() || 'Personne 1';
+            const u2 = document.getElementById('name2').value.trim() || 'Personne 2';
+            set(namesRef, { user1: u1, user2: u2 });
+        };
+
+        // Ajouter un item
+        window.addItem = (e) => {
+            e.preventDefault();
+            const input = document.getElementById('itemInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newItemRef = push(itemsRef);
+            set(newItemRef, {
+                name: name,
+                u1: null, // 'yes', 'maybe', 'no'
+                u2: null
+            });
+            input.value = '';
+        };
+
+        // Voter
+        window.vote = (id, user, choice) => {
+            const itemRef = ref(db, `items/${id}`);
+            // Si on reclique sur le même choix, on annule le vote
+            const currentChoice = itemsData[id][user];
+            update(itemRef, { [user]: currentChoice === choice ? null : choice });
+        };
+
+        // Supprimer un item
+        window.deleteItem = (id) => {
+            if (confirm("Supprimer cet objet ?")) {
+                remove(ref(db, `items/${id}`));
+            }
+        };
+
+        // Changer d'onglet
+        window.setTab = (tab) => {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            render();
+        };
+
+        function updateTabLabels() {
+            document.getElementById('tab-user1').innerHTML = `${names.user1} (<span id="count-user1">0</span>)`;
+            document.getElementById('tab-user2').innerHTML = `${names.user2} (<span id="count-user2">0</span>)`;
+        }
+
+        // Logique de tri dans les onglets
+        function getCategory(item) {
+            const { u1, u2 } = item;
+            // Pas encore répondu tous les deux
+            if (!u1 || !u2) return 'pending';
+            
+            // Les deux disent non -> À vendre
+            if (u1 === 'no' && u2 === 'no') return 'sell';
+            
+            // Oui pour l'un, non pour l'autre -> Onglet du prénom
+            if (u1 === 'yes' && u2 === 'no') return 'user1';
+            if (u2 === 'yes' && u1 === 'no') return 'user2';
+            
+            // Tous les autres cas (oui/oui, oui/peut-être, peut-être/peut-être, peut-être/non) -> À discuter
+            return 'maybe';
+        }
+
+        // Affichage
+        function render() {
+            const list = document.getElementById('itemsList');
+            list.innerHTML = '';
+
+            let counts = { all: 0, user1: 0, user2: 0, maybe: 0, sell: 0 };
+            const entries = Object.entries(itemsData);
+
+            entries.forEach(([id, item]) => {
+                const cat = getCategory(item);
+                counts.all++;
+                if (counts[cat] !== undefined) counts[cat]++;
+
+                if (currentTab !== 'all' && currentTab !== cat) return;
+
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-header">
+                        <span>${item.name}</span>
+                        <button class="delete-btn" onclick="deleteItem('${id}')" title="Supprimer">✕</button>
+                    </div>
+                    ${renderUserRow(id, 'u1', names.user1, item.u1)}
+                    ${renderUserRow(id, 'u2', names.user2, item.u2)}
+                `;
+                list.appendChild(card);
+            });
+
+            // Mise à jour des compteurs
+            document.getElementById('count-all').textContent = counts.all;
+            document.getElementById('count-user1').textContent = counts.user1;
+            document.getElementById('count-user2').textContent = counts.user2;
+            document.getElementById('count-maybe').textContent = counts.maybe;
+            document.getElementById('count-sell').textContent = counts.sell;
+
+            if (list.innerHTML === '') {
+                list.innerHTML = `<div class="empty-msg">Aucun objet dans cette catégorie pour le moment.</div>`;
+            }
+        }
+
+        function renderUserRow(id, userKey, userName, currentVote) {
+            return `
+                <div class="user-row">
+                    <strong>${userName}</strong>
+                    <div class="choices">
+                        <button class="choice-btn ${currentVote === 'yes' ? 'selected-yes' : ''}" onclick="vote('${id}', '${userKey}', 'yes')">Intéressé</button>
+                        <button class="choice-btn ${currentVote === 'maybe' ? 'selected-maybe' : ''}" onclick="vote('${id}', '${userKey}', 'maybe')">Pourquoi pas</button>
+                        <button class="choice-btn ${currentVote === 'no' ? 'selected-no' : ''}" onclick="vote('${id}', '${userKey}', 'no')">Pas intéressé</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
